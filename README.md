@@ -8,7 +8,7 @@ Windows loader / staging snippets for **authorized lab work** (e.g. [Havoc](http
 
 | Path | Description |
 |------|-------------|
-| [`havoc/ani_loader.c`](havoc/ani_loader.c) | WinHTTP fetch, single-byte XOR, suspended `svchost` + remote thread |
+| [`havoc/ani_loader.c`](havoc/ani_loader.c) | WinHTTP fetch, XOR, **Early Bird** APC inject (`QueueUserAPC` + `ResumeThread`) |
 
 Configure `SERVER`, `PORT`, `PATH`, and `XOR_KEY` before building. **No live C2 endpoints or keys are committed** — set your own in a private fork or local copy.
 
