@@ -1,0 +1,25 @@
+# loaders
+
+Windows loader / staging snippets for **authorized lab work** (e.g. [Havoc](https://github.com/HavocFramework/Havoc) modules, home AD lab).
+
+**Author:** [DonMorpheus](https://github.com/DonMorpheus)
+
+## Contents
+
+| Path | Description |
+|------|-------------|
+| [`havoc/ani_loader.c`](havoc/ani_loader.c) | WinHTTP fetch, single-byte XOR, suspended `svchost` + remote thread |
+
+Configure `SERVER`, `PORT`, `PATH`, and `XOR_KEY` before building. **No live C2 endpoints or keys are committed** — set your own in a private fork or local copy.
+
+## Build (example)
+
+MinGW-w64 on Linux or MSVC on Windows; link `winhttp.lib`. Exact flags depend on your toolchain and Havoc module layout.
+
+## Legal
+
+For **pentest labs, CTF, and environments you own or have written permission to test** only. You are responsible for compliance with local law and engagement rules.
+
+## License
+
+[MIT](LICENSE)

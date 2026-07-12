@@ -1,0 +1,7 @@
+*.exe
+*.obj
+*.o
+*.bin
+shell.bin
+build/
+.vs/
