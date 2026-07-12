@@ -1,6 +1,6 @@
 # Havoc-related loaders
 
-## `ani_loader.c` — Early Bird (APC)
+## `early_bird_winhttp_loader.c` — Early Bird (APC)
 
 Flow:
 

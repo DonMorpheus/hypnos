@@ -1,4 +1,4 @@
-// early_bird_loader.c (ani_loader) — WinHTTP staging + Early Bird APC injection
+// early_bird_winhttp_loader.c — staged shellcode (WinHTTP + XOR) + Early Bird APC injection
 // Lab / authorized testing only. Not CreateRemoteThread — APC on primary thread before it runs.
 #include <windows.h>
 #include <winhttp.h>
