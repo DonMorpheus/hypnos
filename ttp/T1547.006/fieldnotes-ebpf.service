@@ -1,0 +1,15 @@
+[Unit]
+Description=fieldnotes lab eBPF persist (authorized lab only)
+Documentation=https://github.com/DonMorpheus/loaders/tree/main/ttp/T1547.006
+After=local-fs.target
+ConditionPathExists=/sys/kernel/btf/vmlinux
+ConditionPathExists=/usr/local/sbin/fieldnotes-ebpf
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/fieldnotes-ebpf load
+ExecStop=/usr/local/sbin/fieldnotes-ebpf unload
+
+[Install]
+WantedBy=multi-user.target

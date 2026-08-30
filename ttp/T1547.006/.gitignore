@@ -1,0 +1,5 @@
+vmlinux.h
+persist.skel.h
+persist.bpf.o
+fieldnotes-ebpf
+*.o
