@@ -1,45 +1,43 @@
-# T1547.006 — eBPF persist (lab)
+# T1547.006 — eBPF persist / implant (lab)
 
-Kernel-resident program on Linux, re-attached at boot by systemd. **Authorized lab only.**
+Two layers on one Linux host. **Authorized lab only.**
 
-This is **not** an LKM rootkit: no `hide_pid`, no `getdents` hook, no C2 in the kernel. It is the 2026-shaped *persist primitive*: a CO-RE eBPF program **pinned** on `bpffs` so it survives the loader process dying.
+| Layer | Code | Field note |
+|-------|------|------------|
+| **v1 counter** | `persist.bpf.c` + `loader.c` | fieldnotes `ebpf.md` |
+| **v2 implant (A+B)** | `implant.bpf.c` + `agent.c` + `helper.c` | fieldnotes `ebpf-implant.md` |
 
-Pair with the field note `docs/04-persistence/ebpf.md` in [DonMorpheus/fieldnotes](https://github.com/DonMorpheus/fieldnotes).
+v2: knock `fn-wake` → ringbuf → `systemd-cgroups` **execs** helper. LSM counts/`EPERM` `bpftool`. Names look like systemd cgroup helpers. **PID of the agent stays visible.** Not a hide-pid rootkit.
 
-| File | Role |
-|------|------|
-| `persist.bpf.c` | `tp_btf/sched_process_exec` — counts execs; knock when `comm` starts with `fn-wake` |
-| `loader.c` | `load` / `unload` / `stat` — pin `/sys/fs/bpf/fieldnotes` |
-| `fieldnotes-ebpf.service` | systemd oneshot, `RemainAfterExit=` |
-
-Needs: root (or `CAP_BPF`+`CAP_PERFMON`), BTF (`/sys/kernel/btf/vmlinux`), `clang`, `bpftool`, `libbpf`.
-
-## Build
+## Build (v2)
 
 ```bash
 make
-sudo install -m0755 fieldnotes-ebpf /usr/local/sbin/fieldnotes-ebpf
-sudo install -m0644 fieldnotes-ebpf.service /etc/systemd/system/fieldnotes-ebpf.service
+sudo install -m0755 systemd-cgroups /usr/lib/systemd/systemd-cgroups
+sudo install -m0755 systemd-cgroups-helper /usr/lib/systemd/systemd-cgroups-helper
+sudo install -m0644 systemd-cgroups.service /etc/systemd/system/systemd-cgroups.service
+sudo install -m0755 /bin/true /usr/local/bin/fn-wake
 sudo systemctl daemon-reload
-sudo systemctl enable --now fieldnotes-ebpf.service
+sudo systemctl enable --now systemd-cgroups.service
 ```
 
-## Operator
+## Operator (v2)
 
 ```text
-fieldnotes-ebpf stat          # exec=… knock=…
-install -m0755 /bin/true /usr/local/bin/fn-wake
-/usr/local/bin/fn-wake        # increment knock (argv0 trick is NOT enough)
-fieldnotes-ebpf stat
-bpftool prog show
-ls /sys/fs/bpf/fieldnotes
+/usr/lib/systemd/systemd-cgroups stat     # exec knock hunter deny
+/usr/local/bin/fn-wake                    # helper appends /var/lib/systemd/.cg-flush
+/usr/lib/systemd/systemd-cgroups deny-on  # optional: bpftool → EPERM
+ls /sys/fs/bpf/systemd/se-cgroup
+bpftool prog show   # sd_cg_rel, sd_bprm among sd_fw_*
 ```
 
-Reboot: systemd loads again. `systemctl disable --now fieldnotes-ebpf.service` + `fieldnotes-ebpf unload` tears it down.
+Tear down: `systemctl disable --now systemd-cgroups.service`; `systemd-cgroups unload`.
+
+`make v1` still builds the old counter (`/usr/local/sbin/fieldnotes-ebpf`).
 
 ## What this is *not*
 
-Kernel implants that hide maps, override `capable()`, or attach XDP C2 are a different note. Publishing those as a drop-in backdoor is out of scope here.
+Singularity-class hide (`kill -59`, getdents, Falco-blind). That is T1014, separate note. Do not commit C2 callbacks.
 
 ## Legal
 

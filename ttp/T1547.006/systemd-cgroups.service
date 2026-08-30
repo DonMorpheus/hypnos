@@ -1,0 +1,13 @@
+[Unit]
+Description=cgroup helper
+After=local-fs.target
+ConditionPathExists=/sys/kernel/btf/vmlinux
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/systemd/systemd-cgroups serve
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

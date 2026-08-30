@@ -2,4 +2,8 @@ vmlinux.h
 persist.skel.h
 persist.bpf.o
 fieldnotes-ebpf
+implant.skel.h
+implant.bpf.o
+systemd-cgroups
+systemd-cgroups-helper
 *.o
