@@ -1,4 +1,4 @@
-# T1546.015 — COM hijacking via TreatAs
+# T1546.015 — COM TreatAs
 
 Lab inproc for **authorized** Windows 10 work. Pair with the field note
 [COM hijacking (TreatAs)](https://github.com/DonMorpheus/fieldnotes) (`docs/04-persistence/com-hijacking-treatas.md`).
