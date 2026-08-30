@@ -1,4 +1,4 @@
-/* Lab payload: stamp a file. Authorized lab only. */
+/* v2 only — noisy fork payload. v3 does knock in-process; do not install. */
 #include <fcntl.h>
 #include <stdio.h>
 #include <time.h>

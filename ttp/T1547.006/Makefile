@@ -3,7 +3,7 @@ CC ?= gcc
 BPFTOOL ?= bpftool
 ARCH := $(shell uname -m | sed 's/x86_64/x86/' | sed 's/aarch64/arm64/')
 
-all: systemd-cgroups systemd-cgroups-helper
+all: systemd-cgroups
 
 v1: fieldnotes-ebpf persist.bpf.o
 

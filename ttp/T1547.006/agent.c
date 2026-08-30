@@ -1,11 +1,14 @@
-/* systemd-cgroups — lab eBPF agent (load + ringbuf exec). Root. */
+/* systemd-cgroups — lab eBPF agent. Knock handled in-process; image in memfd. Root. */
+#define _GNU_SOURCE
 #include <errno.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <sys/prctl.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 #include <bpf/bpf.h>
@@ -19,17 +22,74 @@
 #define PIN_LSM PINDIR "/link_lsm"
 #define PIN_ST  PINDIR "/stats"
 #define PIN_RB  PINDIR "/events"
-#define HELPER  "/usr/lib/systemd/systemd-cgroups-helper"
 
 static volatile sig_atomic_t stop;
+static char **g_argv;
+static volatile unsigned long knocks_mem;
+
+static int dbg(void)
+{
+	return getenv("LAB_EBPF_DEBUG") != NULL;
+}
 
 static void on_sig(int s) { (void)s; stop = 1; }
 
 static int libbpf_print(enum libbpf_print_level lvl, const char *fmt, va_list ap)
 {
+	if (!dbg())
+		return 0;
 	if (lvl > LIBBPF_WARN)
 		return 0;
 	return vfprintf(stderr, fmt, ap);
+}
+
+static int is_memfd_exe(void)
+{
+	char buf[128];
+	ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+
+	if (n < 0)
+		return 0;
+	buf[n] = 0;
+	return strstr(buf, "/memfd:") != NULL;
+}
+
+static int reexec_from_memfd(char **argv, char **envp)
+{
+	int src, dst;
+	char tmp[4096];
+	ssize_t r;
+
+	if (is_memfd_exe())
+		return 0;
+	src = open("/proc/self/exe", O_RDONLY);
+	if (src < 0)
+		return -1;
+	dst = memfd_create("sd-cg", MFD_CLOEXEC);
+	if (dst < 0) {
+		close(src);
+		return -1;
+	}
+	for (;;) {
+		r = read(src, tmp, sizeof(tmp));
+		if (r < 0) {
+			close(src);
+			close(dst);
+			return -1;
+		}
+		if (r == 0)
+			break;
+		if (write(dst, tmp, (size_t)r) != r) {
+			close(src);
+			close(dst);
+			return -1;
+		}
+	}
+	close(src);
+	(void)prctl(PR_SET_NAME, "systemd", 0, 0, 0);
+	fexecve(dst, argv, envp);
+	close(dst);
+	return -1;
 }
 
 static int mkpins(void)
@@ -42,29 +102,14 @@ static int mkpins(void)
 	return 0;
 }
 
-static int run_helper(void)
-{
-	pid_t p = fork();
-
-	if (p < 0)
-		return -1;
-	if (p == 0) {
-		execl(HELPER, HELPER, (char *)NULL);
-		_exit(127);
-	}
-	(void)waitpid(p, NULL, 0);
-	return 0;
-}
-
 static int on_sample(void *ctx, void *data, size_t len)
 {
-	struct cg_event *e = data;
-
 	(void)ctx;
-	if (len < sizeof(*e))
+	(void)data;
+	if (len < sizeof(struct cg_event))
 		return 0;
-	fprintf(stderr, "knock pid=%u uid=%u comm=%.16s\n", e->pid, e->uid, e->comm);
-	(void)run_helper();
+	/* in-process only — no fork, no file, no journal */
+	knocks_mem++;
 	return 0;
 }
 
@@ -79,6 +124,8 @@ static int do_load_and_serve(void)
 		fprintf(stderr, "need root\n");
 		return 1;
 	}
+	(void)reexec_from_memfd(g_argv, environ);
+	(void)prctl(PR_SET_NAME, "systemd", 0, 0, 0);
 	libbpf_set_print(libbpf_print);
 	if (mkpins()) {
 		perror(PINDIR);
@@ -131,7 +178,8 @@ static int do_load_and_serve(void)
 		fprintf(stderr, "ringbuf open failed\n");
 		goto fail;
 	}
-	fprintf(stderr, "serving %s\n", PINDIR);
+	if (dbg())
+		fprintf(stderr, "serving %s memfd=%d\n", PINDIR, is_memfd_exe());
 	while (!stop) {
 		err = ring_buffer__poll(rb, 200);
 		if (err == -EINTR)
@@ -211,6 +259,7 @@ int main(int argc, char **argv)
 {
 	const char *cmd = argc > 1 ? argv[1] : "serve";
 
+	g_argv = argv;
 	signal(SIGTERM, on_sig);
 	signal(SIGINT, on_sig);
 	if (!strcmp(cmd, "serve") || !strcmp(cmd, "load"))

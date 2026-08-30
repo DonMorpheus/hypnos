@@ -7,14 +7,13 @@ Two layers on one Linux host. **Authorized lab only.**
 | **v1 counter** | `persist.bpf.c` + `loader.c` | fieldnotes `ebpf.md` |
 | **v2 implant (A+B)** | `implant.bpf.c` + `agent.c` + `helper.c` | fieldnotes `ebpf-implant.md` |
 
-v2: knock `fn-wake` → ringbuf → `systemd-cgroups` **execs** helper. LSM counts/`EPERM` `bpftool`. Names look like systemd cgroup helpers. **PID of the agent stays visible.** Not a hide-pid rootkit.
+v3 (current): knock stays **in the agent** — no helper `execve`, no stamp file, no journal knock. Process image is `memfd_create` + `fexecve` (`/proc/PID/exe` = `/memfd:sd-cg (deleted)`, `comm=systemd`). Disk ELF remains only so systemd can start after reboot. LSM/`fn-wake` unchanged. PID still visible — not Singularity.
 
 ## Build (v2)
 
 ```bash
 make
 sudo install -m0755 systemd-cgroups /usr/lib/systemd/systemd-cgroups
-sudo install -m0755 systemd-cgroups-helper /usr/lib/systemd/systemd-cgroups-helper
 sudo install -m0644 systemd-cgroups.service /etc/systemd/system/systemd-cgroups.service
 sudo install -m0755 /bin/true /usr/local/bin/fn-wake
 sudo systemctl daemon-reload
@@ -25,7 +24,7 @@ sudo systemctl enable --now systemd-cgroups.service
 
 ```text
 /usr/lib/systemd/systemd-cgroups stat     # exec knock hunter deny
-/usr/local/bin/fn-wake                    # helper appends /var/lib/systemd/.cg-flush
+/usr/local/bin/fn-wake                    # knock++ in map; no child, no stamp
 /usr/lib/systemd/systemd-cgroups deny-on  # optional: bpftool → EPERM
 ls /sys/fs/bpf/systemd/se-cgroup
 bpftool prog show   # sd_cg_rel, sd_bprm among sd_fw_*
