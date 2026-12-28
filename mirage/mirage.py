@@ -1,6 +1,6 @@
-"""Mirage — fileless RunPE & shellcode injection BOF loader for Havoc and Maelstrom.
+"""Mirage — fileless RunPE & shellcode injection BOF loader for Maelstrom.
 
-Load with:  script load /path/to/mirage/mirage.py   (or load Python module in Havoc)
+Load with:  script load /path/to/mirage/mirage.py   (or in Maelstrom MOP: script load ...)
 
 Commands (inside an x64 agent session):
   mirage run <local.exe> [skeleton.exe] [--tech cascade|apc|thread|hollow] [--timeout SEC] [--map section|va] [--block-dll] [args...]
@@ -15,19 +15,12 @@ Note: the EXE / shellcode paths are read from the OPERATOR machine's filesystem.
 import os
 import struct
 
-try:
-    from maelstrom import Demon, RegisterCommand
-except ImportError:
-    from havoc import Demon, RegisterCommand
-
+from maelstrom import Demon, RegisterCommand
 try:
     from maelstrom import RegisterModule
 except ImportError:
-    try:
-        from havoc import RegisterModule
-    except ImportError:
-        def RegisterModule(*_a, **_k):
-            return None
+    def RegisterModule(*_a, **_k):
+        return None
 
 DEFAULT_RUNPE_SKEL = r"C:\Windows\System32\RuntimeBroker.exe"
 DEFAULT_POOL_SKEL = r"C:\Windows\System32\notepad.exe"

@@ -1,6 +1,6 @@
 # Mirage
 
-**Mirage** — fileless x64 **RunPE** and **shellcode injection** Beacon Object Files (COFF `.o`) with clean C source, prebuilt objects, Python loader for **Havoc / Maelstrom**, Cobalt Strike **Aggressor** script and a standalone argument packer for any BOF runner.
+**Mirage** — fileless x64 **RunPE** and **shellcode injection** Beacon Object Files (COFF `.o`) with clean C source, prebuilt objects, Python loader for **Maelstrom**, Cobalt Strike **Aggressor** script and a standalone argument packer for any BOF runner.
 
 Part of [`hypnos`](https://github.com/DonMorpheus/hypnos). For authorized labs and systems you own. No C2 endpoints, tokens or live configs in this tree.
 
@@ -11,7 +11,7 @@ Part of [`hypnos`](https://github.com/DonMorpheus/hypnos). For authorized labs a
 | `dist/runpe.x64.o` (`src/runpe.c`) | Fileless native **x64 EXE** mapper BOF. Reads an EXE on the operator machine, maps it in a suspended skeleton process in RAM and **captures stdout/stderr back to console via a pipe**. |
 | `dist/inject.x64.o` (`src/inject.c`) | Shellcode injector BOF (`thread`, `ntcreate`, `apc`, `cascade`, `wth`, `p3`, `p3nt`). Maps shellcode via section (`NtMapViewOfSection`) to RX, no legacy `COMMAND_INJECT_SHELLCODE`. |
 | `dist/pool_v1.x64.o` … `pool_v8.x64.o` | PoolParty BOFs for **all 8 variants (1–8)** built from C source, with `spawn` and `inject` modes behind one unified BOF entry point. |
-| `mirage.py` | Python loader for **Havoc and Maelstrom** (`mirage run`, `mirage spawn`, `mirage inject`). |
+| `mirage.py` | Python loader for **Maelstrom** (`mirage run`, `mirage spawn`, `mirage inject`). |
 | `mirage.cna` | Cobalt Strike Aggressor script (`mirage-run`, `mirage-spawn`, `mirage-inject`). |
 | `tools/pack_args.py` | Standalone CLI packer that writes a raw packed-argument file you can pass to `go` from any C2 / custom BOF runner. |
 | `pool/` | PoolParty C sources for variants 1–8, headers and BSD 3-Clause license / third-party notices. |
@@ -25,11 +25,11 @@ cd mirage
 make clean && make
 ```
 
-All `.o` files are compiled x86-64 COFF with Coffee import names (`__imp_BeaconPrintf`, `__imp_KERNEL32$*`, `__imp_NTDLL$NtQueryInformationProcess`, `__imp_MSVCRT$*` in PoolParty) and only `go` exported in the COFF symbol table. `tools/fold_pool_relocs.py` folds internal symbol relocations of `ld -r`-combined PoolParty objects to section symbols and compacts the symbol table, which is what COFF loaders such as Maelstrom/Havoc/Cobalt Strike require to avoid trying to resolve internal function names externally.
+All `.o` files are compiled x86-64 COFF with Coffee import names (`__imp_BeaconPrintf`, `__imp_KERNEL32$*`, `__imp_NTDLL$NtQueryInformationProcess`, `__imp_MSVCRT$*` in PoolParty) and only `go` exported in the COFF symbol table. `tools/fold_pool_relocs.py` folds internal symbol relocations of `ld -r`-combined PoolParty objects to section symbols and compacts the symbol table, which is what COFF loaders such as Maelstrom/Cobalt Strike require to avoid trying to resolve internal function names externally.
 
 ## Quick start
 
-### Havoc and Maelstrom (`mirage.py`)
+### Maelstrom (`mirage.py`)
 
 Load `mirage/mirage.py` as a Python module. The BOF `dist/` directory is resolved relative to `mirage.py`; set `MIRAGE_DIR=/path/to/mirage` in the environment if your module runner does not define `__file__`.
 
@@ -212,12 +212,29 @@ field = [u32 field_len][field bytes]
 
 BOF entry point is **`go`** for all objects. Objects are x86-64 COFF only.
 
-## Testing summary
+## Testing summary (command-level live tests)
 
-Validated live against Windows 10 Pro (HVCI on, thread-pool driver running) and a Windows 11 host with multiple active third-party AV/EDR engines:
-- RunPE `cascade` and `apc` executed C++ test EXEs returning `stdout`/`stderr` to console, TLS callbacks run and C++ exceptions caught via `.pdata`; also verified `--block-dll`.
-- Shellcode `thread`, PoolParty `inject` (variants 7 and 8), WTH (`inject`), and P³ (`p3`, `p3 --block-dll`, `p3nt`) verified executing payloads on the tested hosts. PoolParty variants 1–8 all verified executing payloads on Windows 10.
-- PoolParty `pool` `spawn` on heavily protected multi-EDR hosts can get the caller killed by parent-child behavioral rules — use `pool` `inject` there.
+Tested live on Windows 10 Pro (HVCI on, third-party pool/anti-cheat driver running) and a Windows 11 host with multiple active third-party AV/EDR engines. Every command below was executed through **Maelstrom MOP (`mirage.py` / `pack_args.py` / `dist/*.x64.o`)** with a **proof file deleted before each command** and read back afterwards to confirm that specific command executed its payload:
+
+| Command (via `mirage.py` / `pack_args.py`) | Result |
+|---------------------------------------------|--------|
+| `mirage inject <pid> /path/ret_pic.bin thread` | PASS (`state=done`, fresh proof written, target PID alive) |
+| `mirage inject <pid> /path/ret_pic.bin wth` | PASS (`placed=2` threads, atomic once, payload written proof, target PID alive and healthy) |
+| `mirage inject <pid> /path/ret_pic.bin --tech pool --variant 7` | PASS (PoolParty `TP_DIRECT` completed, proof written) |
+| `mirage inject <pid> /path/ret_pic.bin pool --variant 2` | PASS (PoolParty `TP_WORK` insertion on active pool, proof written) |
+| `mirage spawn /path/ret_pic.bin pool --variant 3` | PASS (`spawn` skeleton + PoolParty `TP_WAIT`, proof written, `done`) |
+| `mirage spawn /path/ret_pic.bin pool --variant 1` | PASS (PoolParty V1 `StartRoutine` overwrite on spawned skeleton, payload executed, `done`) |
+| `mirage run /path/cpp_test.exe --tech apc --timeout 8` (and `--tech cascade`) | PASS (`done`, captured stdout/stderr back to console, TLS callback value confirmed, C++ exception caught via `.pdata`, `exitCode=0`; also verified `--block-dll` on RunPE) |
+| `mirage spawn /path/donut_sc.bin p3` (via `mirage.py`) | PASS (P³ pipe stage `pipeRead=284270/284270B` and Donut-wrapped EXE wrote proof with its args) |
+| `pack_args.py shellcode --mode inject ...` (packed file fed directly to `inject.x64.o`) | PASS (correct `pid` field and execution, proof written) |
+| `pack_args.py shellcode --mode spawn --tech p3` (packed file fed directly to `inject.x64.o`) | PASS |
+
+PoolParty variants **4–8** were also verified executing payloads on Windows 10 (spawn and inject variants 7/8).
+
+Additional honest notes:
+- **`mirage.cna` (Cobalt Strike) was not executed against a live Cobalt Strike teamserver in this lab** (only Maelstrom is running here). It is written against the documented `bof_pack` (`"i"`, `"b"`, `"z"`), `openf`/`readb` and `beacon_inline_execute` API and uses the exact same BOF argument format verified above via `pack_args.py`. Review it in your CS setup if you use it.
+- On a multi-AV Windows 11 host: WTH, P³ (`p3`, `p3 --block-dll`, `p3nt`) and PoolParty `inject` (variants 7 and 8) executed payloads without alerts that blocked execution in our lab. PoolParty `pool` `spawn` (spawning a fresh child and immediately PoolParty-injecting into it from the agent) was flagged by behavioral rules on that Windows 11 host — use `pool` `inject` into a pre-existing process there.
+- PoolParty V1 is invasive (overwrites worker start code page in target process) — keep it for sacrificial targets.
 
 ## Credits and licenses
 
