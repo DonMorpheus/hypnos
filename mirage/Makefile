@@ -12,8 +12,8 @@ all: $(OBJS)
 dist:
 	mkdir -p dist
 
-dist/runpe.x64.o: src/runpe.c src/bof_util.h tools/rename.py | dist
-	$(CC64) $(CFLAGS) -o dist/runpe.raw.o src/runpe.c
+dist/runpe.x64.o: src/runpe.c src/bof_util.h src/exfil_hook.h tools/rename.py | dist
+	$(CC64) $(CFLAGS) -fno-builtin -o dist/runpe.raw.o src/runpe.c
 	python3 tools/rename.py dist/runpe.raw.o dist/runpe.map.o
 	$(STRIP64) --strip-unneeded -o $@ dist/runpe.map.o
 	rm -f dist/runpe.raw.o dist/runpe.map.o

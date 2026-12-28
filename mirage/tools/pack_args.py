@@ -51,6 +51,7 @@ def main():
     r.add_argument("--timeout", type=int, default=20)
     r.add_argument("--map", default="section", choices=["section", "va"])
     r.add_argument("--block-dll", action="store_true")
+    r.add_argument("--exfil", action="store_true", help="Intercept CreateFileA/W writes and stream to loot")
     r.add_argument("--args", default="", help="Command line args string passed to target process")
     r.add_argument("-o", "--out", default="")
 
@@ -75,7 +76,7 @@ def main():
             _field_bytes(struct.pack("<I", int(args.timeout) * 1000)),
             _field_bytes(_xor_rec(raw)),
             _pstr(args.map),
-            _pstr(b"blockdll" if args.block_dll else b""),
+            _pstr(",".join(f for f, on in (("blockdll", args.block_dll), ("exfil", args.exfil)) if on).encode("latin1")),
         ])
         obj = "runpe.x64.o"
     else:

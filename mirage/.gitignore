@@ -1,1 +1,3 @@
-!dist/*.x64.o
+dist/
+*.raw.o
+*.map.o

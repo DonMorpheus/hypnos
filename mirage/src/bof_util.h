@@ -5,6 +5,7 @@
 #include <windows.h>
 
 __declspec(dllimport) void BeaconPrintf(int type, const char *fmt, ...);
+__declspec(dllimport) void BeaconOutput(int type, const char *data, int len);
 __declspec(dllimport) LONG WINAPI NtQueryInformationProcess(HANDLE, ULONG, PVOID, ULONG, PULONG);
 
 typedef struct _PBI {
@@ -30,6 +31,15 @@ static DWORD rd32(const unsigned char *p) { DWORD v; xcopy(&v, p, 4); return v; 
 static unsigned long long rd64(const unsigned char *p) { unsigned long long v; xcopy(&v, p, 8); return v; }
 static void wr32(unsigned char *p, DWORD v) { xcopy(p, &v, 4); }
 static void wr64(unsigned char *p, unsigned long long v) { xcopy(p, &v, 8); }
+static size_t xstrlen(const char *s) { size_t n = 0; while (s[n]) n++; return n; }
+static int str_has(const char *s, const char *sub) {
+    for (const char *p = s; *p; p++) {
+        const char *a = p, *b = sub;
+        while (*b && *a == *b) { a++; b++; }
+        if (!*b) return 1;
+    }
+    return 0;
+}
 static int str_eq(const char *a, const char *b) {
     while (*a && *a == *b) { a++; b++; }
     return *a == *b;
