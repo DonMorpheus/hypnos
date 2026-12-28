@@ -24,10 +24,10 @@ dist/inject.x64.o: src/inject.c src/bof_util.h tools/rename.py | dist
 	$(STRIP64) --strip-unneeded -o $@ dist/inject.map.o
 	rm -f dist/inject.raw.o dist/inject.map.o
 
-dist/pool_v%.x64.o: src/pool_dispatch.c pool/src/Varient_%.c pool/PoolPartyBof.h pool/beacon.h tools/rename.py tools/fold_pool_relocs.py | dist
+dist/pool_v%.x64.o: src/pool_dispatch.c pool/src/Variant_%.c pool/PoolPartyBof.h pool/beacon.h tools/rename.py tools/fold_pool_relocs.py | dist
 	$(CC64) -DPP_ENTRY=pp_go_v$* -DPP_VARIANT=$* $(CFLAGS) -o dist/pd_$*.raw.o src/pool_dispatch.c
 	python3 tools/rename.py dist/pd_$*.raw.o dist/pd_$*.map.o
-	$(CC64) $(CFLAGS) -Ipool -o dist/pp_$*.raw.o pool/src/Varient_$*.c
+	$(CC64) $(CFLAGS) -Ipool -o dist/pp_$*.raw.o pool/src/Variant_$*.c
 	python3 tools/rename.py dist/pp_$*.raw.o dist/pp_$*.map.o
 	$(OBJCOPY64) --redefine-sym go=pp_go_v$* dist/pp_$*.map.o dist/pp_$*.o
 	$(LD64) -r dist/pd_$*.map.o dist/pp_$*.o -o dist/comb_$*.o
