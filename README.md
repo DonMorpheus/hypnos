@@ -9,7 +9,7 @@ Not a dropper kit. No live C2 endpoints or keys in this tree.
 ## Techniques
 
 - `maelstrom/early_bird_winhttp_loader.c` — Early Bird APC (QueueUserAPC + ResumeThread)
-- [`mirage/`](mirage/README.md) (**Mirage** BOF kit) — fileless x64 RunPE BOF with stdout/stderr pipe capture (`cascade` Early Cascade, `apc`, `thread`), shellcode injector BOF (WTH, PoolParty variants 1–8, Process Parameter Poisoning via `ShellInfo` + pipe stage, Early Cascade, APC, remote thread) and `--block-dll` mitigation policy flag. Includes prebuilt `.o`, C sources, Maelstrom `mirage.py`, Cobalt Strike `mirage.cna` and standalone arg packer.
+- [`mirage/`](mirage/README.md) (**Mirage** BOF kit) — fileless x64 RunPE BOF with stdout/stderr pipe capture (`cascade` Early Cascade, `apc`, `thread`), shellcode injector BOF (WTH, PoolParty variants 1–8, Process Parameter Poisoning via `ShellInfo` + pipe stage, Early Cascade, APC, remote thread) and `--block-dll` mitigation policy flag. C sources, Maelstrom `mirage.py`, Cobalt Strike `mirage.cna` and standalone arg packer. Prebuilt `.o` files: [Releases / objects](https://github.com/DonMorpheus/hypnos/releases/tag/objects) (`SHA256SUMS`).
 - `ttp/T1546.015-com-treatas/` — COM TreatAs (inproc + factory)
 - `ttp/T1546.015-com-clickonce/` — COM ClickOnce orphan CLSID + LocalServer32
 - `ttp/T1547.006-ebpf-implant/` — Linux eBPF persist + implant
