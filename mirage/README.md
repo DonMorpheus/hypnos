@@ -1,6 +1,6 @@
 # Mirage
 
-**Mirage** — fileless x64 **RunPE** and **shellcode injection** Beacon Object Files (COFF `.o`) with clean C source, prebuilt objects, Python loader for **Maelstrom**, Cobalt Strike **Aggressor** script and a standalone argument packer for any BOF runner.
+**Mirage** — fileless x64 **RunPE** and **shellcode injection** Beacon Object Files (COFF `.o`) with clean C source, prebuilt objects on [Releases](https://github.com/DonMorpheus/hypnos/releases/tag/objects), Python loader for **Maelstrom**, Cobalt Strike **Aggressor** script and a standalone argument packer for any BOF runner.
 
 Part of [`hypnos`](https://github.com/DonMorpheus/hypnos). For authorized labs and systems you own. No C2 endpoints, tokens or live configs in this tree.
 
