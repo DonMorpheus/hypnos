@@ -8,7 +8,7 @@ Not a dropper kit. No live C2 endpoints or keys in this tree.
 
 ## Techniques
 
-- `havoc/early_bird_winhttp_loader.c` — Early Bird APC (QueueUserAPC + ResumeThread)
+- `maelstrom/early_bird_winhttp_loader.c` — Early Bird APC (QueueUserAPC + ResumeThread)
 - `ttp/T1546.015-com-treatas/` — COM TreatAs (inproc + factory)
 - `ttp/T1546.015-com-clickonce/` — COM ClickOnce orphan CLSID + LocalServer32
 - `ttp/T1547.006-ebpf-implant/` — Linux eBPF persist + implant
