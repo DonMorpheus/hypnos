@@ -5,3 +5,4 @@
 shell.bin
 build/
 .vs/
+mirage/dist/*.o
