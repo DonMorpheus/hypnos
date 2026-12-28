@@ -13,7 +13,7 @@ CLSID (must match the registry write):
 
 `{20FD4E26-8E0F-4F73-A0E0-F27B8C57BE6F}`
 
-Point `LocalServer32` at **your** staged loader already on disk. **No live C2 hosts or binaries in this tree.** Loader source: [`havoc/early_bird_winhttp_loader.c`](../../havoc/early_bird_winhttp_loader.c) (`SERVER` = `CHANGE_ME`).
+Point `LocalServer32` at **your** staged loader already on disk. **No live C2 hosts or binaries in this tree.** Loader source: [`maelstrom/early_bird_winhttp_loader.c`](../../maelstrom/early_bird_winhttp_loader.c) (`SERVER` = `CHANGE_ME`).
 
 ## Operator (user token / HKCU)
 
