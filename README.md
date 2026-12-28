@@ -1,28 +1,25 @@
-# loaders
+# hypnos
 
-Windows loader / staging snippets for **authorized lab work** (e.g. [Havoc](https://github.com/HavocFramework/Havoc) modules, home AD lab).
+Authorized lab notes for **in-process execution** on systems you own. Named after waiting threads — the process is already asleep.
 
 **Author:** [DonMorpheus](https://github.com/DonMorpheus)
 
-## Contents
+Not a dropper kit. No live C2 endpoints or keys in this tree.
 
-| Path | Description |
-|------|-------------|
-| [`havoc/early_bird_winhttp_loader.c`](havoc/early_bird_winhttp_loader.c) | WinHTTP fetch, XOR, **Early Bird** APC inject (`QueueUserAPC` + `ResumeThread`) |
-| [`ttp/T1546.015-com-treatas/`](ttp/T1546.015-com-treatas/) | COM **TreatAs** (inproc + factory, not `DllMain` / `%Temp%`) |
-| [`ttp/T1546.015-com-clickonce/`](ttp/T1546.015-com-clickonce/) | COM **ClickOnce** orphan CLSID + `LocalServer32` (CS 2026) |
-| [`ttp/T1547.006-ebpf-implant/`](ttp/T1547.006-ebpf-implant/) | Linux **eBPF** persist + implant (ringbuf, LSM, memfd agent) |
+## Techniques
 
-Configure `SERVER`, `PORT`, `PATH`, and `XOR_KEY` before building. **No live C2 endpoints or keys are committed** — set your own in a private fork or local copy.
+- `havoc/early_bird_winhttp_loader.c` — Early Bird APC (QueueUserAPC + ResumeThread)
+- `ttp/T1546.015-com-treatas/` — COM TreatAs (inproc + factory)
+- `ttp/T1546.015-com-clickonce/` — COM ClickOnce orphan CLSID + LocalServer32
+- `ttp/T1547.006-ebpf-implant/` — Linux eBPF persist + implant
+- Waiting Thread Hijacking (WTH) — quieter thread hijack against threads that already wait. [Check Point / hasherezade, Apr 2025](https://research.checkpoint.com/2025/waiting-thread-hijacking/)
+- Process Parameter Poisoning — payload via RTL_USER_PROCESS_PARAMETERS at process start. SensePost Jul 2026; [Flashpoint, Sep 2026](https://flashpoint.io/blog/process-parameter-poisoning-edr-evasion-technique/)
+- PoolParty — Windows thread-pool execution (public research)
 
-## Build (example)
+WTH / poisoning / PoolParty slots are the next drop in this repo.
 
-MinGW-w64 on Linux or MSVC on Windows; link `winhttp.lib`. Exact flags depend on your toolchain and Havoc module layout.
+Configure SERVER, PORT, PATH, and XOR_KEY locally before building. Nothing live is committed.
 
 ## Legal
 
-For **pentest labs, CTF, and environments you own or have written permission to test** only. You are responsible for compliance with local law and engagement rules.
-
-## License
-
-[MIT](LICENSE)
+Pentest labs, CTF, and environments you own or have written permission to test.
