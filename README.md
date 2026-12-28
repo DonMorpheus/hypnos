@@ -9,6 +9,7 @@ Not a dropper kit. No live C2 endpoints or keys in this tree.
 ## Techniques
 
 - `maelstrom/early_bird_winhttp_loader.c` — Early Bird APC (QueueUserAPC + ResumeThread)
+- [`mirage/`](mirage/README.md) (**Mirage** BOF kit) — fileless x64 RunPE BOF with stdout/stderr pipe capture (`cascade` Early Cascade, `apc`, `thread`), shellcode injector BOF (WTH, PoolParty variants 1–8, Process Parameter Poisoning via `ShellInfo` + pipe stage, Early Cascade, APC, remote thread) and `--block-dll` mitigation policy flag. Includes prebuilt `.o`, C sources, Havoc/Maelstrom `mirage.py`, Cobalt Strike `mirage.cna` and standalone arg packer.
 - `ttp/T1546.015-com-treatas/` — COM TreatAs (inproc + factory)
 - `ttp/T1546.015-com-clickonce/` — COM ClickOnce orphan CLSID + LocalServer32
 - `ttp/T1547.006-ebpf-implant/` — Linux eBPF persist + implant
@@ -16,7 +17,7 @@ Not a dropper kit. No live C2 endpoints or keys in this tree.
 - Process Parameter Poisoning — payload via RTL_USER_PROCESS_PARAMETERS at process start. SensePost Jul 2026; [Flashpoint, Sep 2026](https://flashpoint.io/blog/process-parameter-poisoning-edr-evasion-technique/)
 - PoolParty — Windows thread-pool execution (public research)
 
-WTH / poisoning / PoolParty slots are the next drop in this repo.
+WTH, PoolParty (variants 1–8), Process Parameter Poisoning and RunPE BOFs are in [`mirage/`](mirage/README.md).
 
 Configure SERVER, PORT, PATH, and XOR_KEY locally before building. Nothing live is committed.
 
