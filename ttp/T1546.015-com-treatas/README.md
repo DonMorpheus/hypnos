@@ -7,7 +7,7 @@ This is **not** the noisy `%Temp%` + `DllMain`/`80040111` stub. That lab is a se
 
 | File | Role |
 |------|------|
-| `ania_treatas.c` / `ania_treatas.def` | Inproc COM server: `IClassFactory` + dummy `IUnknown`. Payload from `CreateInstance`, **not** `DllMain`. |
+| `treatas_inproc.c` / `treatas_inproc.def` | Inproc COM server: `IClassFactory` + dummy `IUnknown`. Payload from `CreateInstance`, **not** `DllMain`. |
 | `trigger_treatas.ps1` | Smoke: `CoCreate` the *hijacked* CLSID (oleacc), expect `S_OK System.__ComObject`. |
 
 CLSID of this class (must match the registry write):
@@ -24,7 +24,7 @@ Change the staged-loader path in `spawn_once()` before you build. **No live C2 h
 
 ```bash
 x86_64-w64-mingw32-gcc -shared -O2 -s \
-  -o accpropmod.dll ania_treatas.c ania_treatas.def -lole32 -luuid
+  -o accpropmod.dll treatas_inproc.c treatas_inproc.def -lole32 -luuid
 ```
 
 Do not commit the DLL.
